@@ -9,225 +9,244 @@
 <meta property="og:description" content="I automate support routine with LLM agents and keep people for the cases that need them.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%233a1cd8'/%3E%3Cstop offset='.5' stop-color='%23b3207a'/%3E%3Cstop offset='1' stop-color='%23ff7a1a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
 <style>
-:root{
-  --bg:#0c0b12; --card:rgba(255,255,255,.055); --line:rgba(255,255,255,.12);
-  --text:#f3f1f8; --muted:#a9a4b8; --a1:#3a1cd8; --a2:#b3207a; --a3:#ff7a1a; --ok:#34c759;
-  --grad:linear-gradient(120deg,var(--a1),var(--a2) 55%,var(--a3));
-}
-*{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font:16px/1.6 Inter,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+@font-face{font-family:Unbounded;src:url(fonts/unbounded-cyrillic.woff2) format("woff2");font-weight:500 800;font-display:swap;unicode-range:U+0400-045F,U+0490-0491,U+2116}
+@font-face{font-family:Unbounded;src:url(fonts/unbounded-latin.woff2) format("woff2");font-weight:500 800;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF}
+@font-face{font-family:Onest;src:url(fonts/onest-cyrillic.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0400-045F,U+0490-0491,U+2116}
+@font-face{font-family:Onest;src:url(fonts/onest-latin.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF}
+:root{color-scheme:light dark;
+  --page:light-dark(#f0ede6,#0b0c0f); --panel:light-dark(#ffffff,#16171c); --soft:light-dark(#faf9f6,#1c1d23);
+  --ink:light-dark(#121212,#efede6); --muted:light-dark(#5f5f5f,#9b9b9b); --hair:light-dark(#e7e5df,#2a2a31);
+  --hot:#c9521f; --hot2:light-dark(#c9521f,#ff9a62); --teal:#1f6f8b; --go:light-dark(#0b8a47,#4fd58a);
+  --sky:light-dark(#e9f2f5,#142128);
+  --head:Unbounded,"Arial Black",sans-serif}
+:root[data-theme=light]{color-scheme:light} :root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;margin:0;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{background:var(--page);color:var(--ink);font:17px/1.55 Onest,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:inherit}
-.blob{position:fixed;border-radius:50%;filter:blur(90px);opacity:.35;z-index:-1;pointer-events:none}
-.b1{width:520px;height:520px;background:var(--a1);top:-160px;left:-120px;animation:float 18s ease-in-out infinite}
-.b2{width:460px;height:460px;background:var(--a2);top:30%;right:-160px;animation:float 22s ease-in-out infinite reverse}
-.b3{width:380px;height:380px;background:var(--a3);bottom:-160px;left:30%;opacity:.22;animation:float 26s ease-in-out infinite}
-@keyframes float{50%{transform:translate(40px,30px) scale(1.08)}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.wrap{max-width:980px;margin:0 auto;padding:0 24px}
-nav{position:sticky;top:0;z-index:5;backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);background:rgba(12,11,18,.6);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;align-items:center;gap:22px;height:58px}
-nav .logo{font-weight:700;text-decoration:none;display:flex;align-items:center;gap:10px}
-nav .logo i{width:14px;height:14px;border-radius:50%;background:var(--grad);display:inline-block}
-nav .links{display:flex;gap:18px;margin-left:auto;font-size:14px}
-nav .links a{text-decoration:none;color:var(--muted)} nav .links a:hover{color:var(--text)}
-.lang{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:99px;padding:4px 12px;font:600 13px inherit;cursor:pointer}
-header.wrap{padding-top:96px;padding-bottom:64px}
-.pill{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 14px}
-.pill b{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 var(--ok);animation:pulse 2s infinite}
-@keyframes pulse{70%{box-shadow:0 0 0 8px transparent}}
-h1{font-size:clamp(40px,7vw,72px);line-height:1.05;letter-spacing:-.03em;margin:22px 0 18px}
-h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{font-size:clamp(17px,2.2vw,21px);color:var(--muted);max-width:680px}
-.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
-.btn{text-decoration:none;font-weight:600;font-size:15px;padding:11px 20px;border-radius:12px;border:1px solid var(--line);background:var(--card);transition:transform .15s,background .15s}
-.btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.1)}
-.btn.main{background:var(--grad);border-color:transparent}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:56px}
-.stat{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:18px}
-.stat strong{display:block;font-size:28px;letter-spacing:-.02em}
-.stat span{font-size:13px;color:var(--muted)}
-section.wrap{padding-top:56px;padding-bottom:56px}
-h2{font-size:30px;letter-spacing:-.02em;margin-bottom:22px}
-h2 small{display:block;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--a3);font-weight:600;margin-bottom:6px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.card{border:1px solid var(--line);background:var(--card);border-radius:22px;padding:24px;backdrop-filter:blur(10px);transition:border-color .2s,transform .2s}
-.card:hover{border-color:rgba(255,255,255,.25)}
-.card h3{font-size:19px;margin-bottom:8px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 12px}
+.top{position:sticky;top:0;z-index:10;background:var(--page);border-bottom:1px solid var(--hair)}
+.top .wrap{display:flex;align-items:center;gap:22px;height:64px;padding:0 40px}
+.logo{display:inline-flex;align-items:center;gap:10px;font:700 18px/1 var(--head);letter-spacing:-.02em;text-decoration:none}
+.logo i{width:30px;height:30px;border-radius:8px;background:var(--hot);display:grid;place-items:center;color:#fff;font:800 14px var(--head);font-style:normal}
+.links{display:flex;gap:24px;margin-left:auto}
+.links a{text-decoration:none;color:var(--muted);font-weight:500}.links a:hover{color:var(--ink)}
+.ib{height:40px;min-width:40px;border-radius:99px;border:1px solid var(--hair);background:var(--panel);color:var(--ink);font:600 14px Onest,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0 12px}
+.ib:hover{border-color:var(--ink)}
+.panel{background:var(--panel);border-radius:26px;margin-top:12px;padding:clamp(24px,4vw,44px)}
+.hero{background:var(--sky);display:grid;grid-template-columns:1.25fr 1fr;gap:32px;align-items:center;padding-block:clamp(36px,6vw,72px)}
+.status{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;background:var(--panel);border-radius:99px;padding:6px 14px}
+.status b{width:9px;height:9px;border-radius:50%;background:var(--go)}
+h1{font:800 clamp(32px,4.6vw,60px)/1.03 var(--head);letter-spacing:-.035em;margin:20px 0 18px}
+mark{background:var(--hot);color:#fff;padding:0 .1em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.lead{font-size:clamp(17px,1.6vw,19px);max-width:600px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:600;font-size:16px;padding:13px 24px;border-radius:99px;border:1px solid var(--hair);background:var(--panel);transition:transform .15s}
+.btn:hover{transform:translateY(-2px);border-color:var(--ink)}
+.btn.hot{background:var(--hot);border-color:var(--hot);color:#fff}
+.btn.ghost{border-color:var(--hot2);color:var(--hot2)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fact{background:var(--panel);border-radius:20px;padding:20px}
+.fact strong{display:block;font:700 30px/1.1 var(--head);letter-spacing:-.03em;margin-bottom:6px}
+.fact span{font-size:14px;color:var(--muted)}
+.band{background:var(--teal);color:#fff}
+.band .head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:26px}
+.band h2{font:700 clamp(22px,2.4vw,28px)/1.1 var(--head);letter-spacing:-.02em}
+.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.cols div{border-top:2px solid rgba(255,255,255,.45);padding-top:18px}
+.cols b{display:block;font-size:17px;margin-bottom:6px}
+.cols p{font-size:15px;opacity:.88}
+.band .btn{background:transparent;border-color:rgba(255,255,255,.6);color:#fff}
+.sec-h{font:700 clamp(22px,2.4vw,30px)/1.1 var(--head);letter-spacing:-.02em;margin-bottom:8px}
+.sub{color:var(--muted);margin-bottom:26px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:var(--soft);border:1px solid var(--hair);border-radius:18px;padding:24px;position:relative;text-decoration:none;display:block;transition:border-color .15s}
+a.card:hover{border-color:var(--ink)}
+a.card:after{content:"→";position:absolute;top:22px;right:22px;color:var(--muted)}
+.card h3{font-size:19px;margin-bottom:8px;padding-right:24px}
 .card p{color:var(--muted);font-size:15px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
-.tags span{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:2px 10px;color:var(--muted)}
-.proj{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;align-items:center}
-.proj.big{grid-column:1/-1}
-.shots{display:flex;gap:12px;justify-content:center}
-.shots img{width:46%;max-width:170px;border-radius:26px;border:1px solid var(--line);box-shadow:0 20px 50px rgba(0,0,0,.5)}
-.shots img:last-child{transform:translateY(22px)}
-.more{display:inline-block;margin-top:14px;font-weight:600;font-size:14px;text-decoration:none;color:var(--text)}
-.more:after{content:" →"}
+.tags span{font-size:13px;border:1px solid var(--hair);background:var(--panel);border-radius:99px;padding:3px 11px;font-weight:500}
+.proj{display:grid;grid-template-columns:1.3fr 1fr;gap:28px;align-items:center;grid-column:1/-1}
+.term{background:#121212;color:#e8e6df;border-radius:16px;padding:20px;font:13px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto}
 .term div{white-space:pre}
-.flow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;font-size:13px}
-.flow span{border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:rgba(0,0,0,.25)}
-.flow em{color:var(--a3);font-style:normal}
-ul.clean{list-style:none;padding:0;display:grid;gap:12px}
-ul.clean li{padding-left:22px;position:relative;color:var(--muted)}
-ul.clean li:before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--grad)}
-ul.clean b{color:var(--text)}
-.tools{display:flex;flex-wrap:wrap;gap:8px}
-.tools span{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;font-size:14px}
-footer{padding:48px 0 64px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin-top:40px}
-.js .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
-.js .reveal.on{opacity:1;transform:none}
-[data-ru]{display:none}
-html[lang=ru] [data-ru]{display:revert} html[lang=ru] [data-en]{display:none}
-@media (max-width:760px){
-  nav .links{display:none} .lang{margin-left:auto}
-  .stats{grid-template-columns:1fr 1fr} .grid2,.proj{grid-template-columns:1fr}
-  header.wrap{padding-top:64px;padding-bottom:40px}
-}
+.term .c{color:#8b8b8b}.term .ok{color:#4fd58a}.term .no{color:#ff8a75}.term .hu{color:#74c3dd}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px;font-size:14px;font-weight:500}
+.flow span{background:var(--panel);border:1px solid var(--hair);border-radius:10px;padding:6px 11px}
+.flow em{color:var(--hot2);font-style:normal;font-weight:700}
+.shots{display:flex;gap:14px;justify-content:center;padding:10px 0 24px}
+.shots img{width:44%;max-width:170px;border-radius:26px;border:3px solid #121212}
+.shots img:last-child{transform:translateY(22px)}
+.more{display:inline-block;margin-top:14px;font-weight:600;color:var(--hot2)}
+ul.clean{list-style:none;padding:0;display:grid;gap:16px}
+ul.clean li{padding-left:28px;position:relative}
+ul.clean li:before{content:"";position:absolute;left:0;top:.4em;width:14px;height:14px;border-radius:4px;background:var(--hot)}
+.look{background:var(--sky);border:0}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tools span{border:1px solid var(--hair);background:var(--soft);border-radius:99px;padding:7px 15px;font-size:15px;font-weight:500}
+.contact{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+footer{padding:28px 40px 48px;color:var(--muted);font-size:14px}
+html:not([lang=ru]) [data-ru],html[lang=ru] [data-en]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:900px){.hero,.proj,.grid2{grid-template-columns:1fr}.cols{grid-template-columns:1fr 1fr}.links{display:none}.top .wrap{padding:0 16px}.ib:first-of-type{margin-left:auto}}
+@media (max-width:520px){.cols{grid-template-columns:1fr}.panel{border-radius:20px}.btn{padding:12px 18px}}
 </style>
 </head>
 <body>
-<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
-
-<nav><div class="wrap">
-  <a class="logo" href="#"><i></i>Nikolai Aminov</a>
-  <div class="links">
+<div class="top"><div class="wrap">
+  <a class="logo" href="#"><i>NA</i>Nikolai Aminov</a>
+  <nav class="links">
     <a href="#work"><span data-en>Work</span><span data-ru>Работа</span></a>
     <a href="#projects"><span data-en>Projects</span><span data-ru>Проекты</span></a>
     <a href="#how"><span data-en>How I work</span><span data-ru>Как работаю</span></a>
     <a href="#contact"><span data-en>Contact</span><span data-ru>Связь</span></a>
-  </div>
-  <button class="lang" id="lang" aria-label="Switch language">RU</button>
-</div></nav>
+  </nav>
+  <button class="ib" id="lang" aria-label="Switch language">RU</button>
+  <button class="ib" id="theme" aria-label="Switch theme">◐</button>
+</div></div>
 
-<header class="wrap">
-  <div class="pill"><b></b><span data-en>Open to remote work</span><span data-ru>Открыт к удалённой работе</span></div>
-  <h1><span data-en>Support engineer.<br><span>AI automation.</span></span><span data-ru>Инженер поддержки.<br><span>ИИ-автоматизация.</span></span></h1>
-  <p class="lead" data-en>I automate support routine with LLM agents and keep people for the cases that need them. Tbilisi, Georgia · remote.</p>
-  <p class="lead" data-ru>Автоматизирую рутину поддержки с помощью LLM-агентов, а людям оставляю случаи, где без них никак. Тбилиси, Грузия · удалённо.</p>
-  <div class="cta">
-    <a class="btn main" href="https://github.com/sv1ntuz"><span data-en>GitHub profile</span><span data-ru>Профиль на GitHub</span></a>
-    <a class="btn" href="https://github.com/sv1ntuz/support-agent-guardrails"><span data-en>See the AI demo</span><span data-ru>Посмотреть ИИ-демо</span></a>
-    <a class="btn" href="https://cert.efset.org/bWBvWC">English B2 · EF SET 56</a>
+<main class="wrap">
+<section class="panel hero">
+  <div>
+    <span class="status"><b></b><span data-en>Open to remote work</span><span data-ru>Открыт к удалённой работе</span></span>
+    <h1 data-en><mark>Support engineer</mark> who automates support with AI</h1>
+    <h1 data-ru><mark>Инженер поддержки,</mark> который автоматизирует её с ИИ</h1>
+    <p class="lead" data-en>LLM agents take the routine; <b>plain code decides</b> what they're allowed to do; people get the cases that need a human. Tbilisi, Georgia · remote.</p>
+    <p class="lead" data-ru>LLM-агенты берут рутину, <b>обычный код решает</b>, что им можно делать, а людям остаются случаи, где без человека никак. Тбилиси, Грузия · удалённо.</p>
+    <div class="cta">
+      <a class="btn hot" href="https://github.com/sv1ntuz/support-agent-guardrails"><span data-en>See the AI demo</span><span data-ru>Посмотреть ИИ-демо</span> →</a>
+      <a class="btn" href="https://github.com/sv1ntuz">GitHub</a>
+      <a class="btn ghost" href="https://cert.efset.org/bWBvWC">English B2 · EF SET 56</a>
+    </div>
   </div>
-  <div class="stats">
-    <div class="stat"><strong>1000+</strong><span data-en>tickets through my LLM workflow</span><span data-ru>тикетов прошло через мой LLM-процесс</span></div>
-    <div class="stat"><strong>L1 → L2</strong><span data-en>support, VPS / VPN hosting</span><span data-ru>поддержка, VPS / VPN-хостинг</span></div>
-    <div class="stat"><strong>B2</strong><span data-en>English, Russian native</span><span data-ru>английский, русский родной</span></div>
-    <div class="stat"><strong>Rust</strong><span data-en>own phone OS as a side project</span><span data-ru>своя ОС для телефона в свободное время</span></div>
+  <div class="facts">
+    <div class="fact"><strong>1000+</strong><span data-en>tickets through my LLM workflow</span><span data-ru>тикетов прошло через мой LLM-процесс</span></div>
+    <div class="fact"><strong>L1→L2</strong><span data-en>support, VPS / VPN hosting</span><span data-ru>поддержка, VPS / VPN-хостинг</span></div>
+    <div class="fact"><strong>B2</strong><span data-en>English · Russian native</span><span data-ru>английский · русский родной</span></div>
+    <div class="fact"><strong>Rust</strong><span data-en>own phone OS as a side project</span><span data-ru>своя ОС для телефона в свободное время</span></div>
   </div>
-</header>
+</section>
 
-<section id="work" class="wrap reveal">
-  <h2><small data-en>Now</small><small data-ru>Сейчас</small><span data-en>What I do at work</span><span data-ru>Чем занимаюсь на работе</span></h2>
+<section class="panel band" id="how">
+  <div class="head">
+    <h2 data-en>How I work</h2><h2 data-ru>Как я работаю</h2>
+    <a class="btn" href="#contact"><span data-en>Contact</span><span data-ru>Связаться</span> →</a>
+  </div>
+  <div class="cols">
+    <div><b data-en>I pair with AI</b><b data-ru>Работаю в паре с ИИ</b><p data-en>I write the task, the rules and the limits, test on real data and build the code together with Claude Code.</p><p data-ru>Пишу задачу, правила и ограничения, тестирую на реальных данных, а код собираю вместе с Claude Code.</p></div>
+    <div><b data-en>Code decides, not the model</b><b data-ru>Решает код, а не модель</b><p data-en>Anything that touches money or a customer goes through checks that are plain functions with unit tests.</p><p data-ru>Всё, что касается денег или клиента, проходит через проверки: обычные функции с юнит-тестами.</p></div>
+    <div><b data-en>Read first, act once</b><b data-ru>Сначала читаю, действую один раз</b><p data-en>Facts are checked read-only; at most one action per ticket, never twice, never over a colleague.</p><p data-ru>Факты проверяются только чтением; не больше одного действия на тикет, без повторов и без ответов поверх коллеги.</p></div>
+    <div><b data-en>Honest about my level</b><b data-ru>Честно о своём уровне</b><p data-en>Strong in support and automation, still growing as a Linux admin.</p><p data-ru>Сильная сторона — поддержка и автоматизация, как Linux-админ ещё расту.</p></div>
+  </div>
+</section>
+
+<section class="panel" id="work">
+  <h2 class="sec-h" data-en>What I do at work</h2><h2 class="sec-h" data-ru>Чем занимаюсь на работе</h2>
+  <p class="sub" data-en>Support engineer at a VPS / VPN hosting company, L1 → L2.</p><p class="sub" data-ru>Инженер поддержки в VPS / VPN-хостинге, L1 → L2.</p>
   <div class="grid2">
     <div class="card">
-      <h3 data-en>Support engineer, L1 → L2</h3><h3 data-ru>Инженер поддержки, L1 → L2</h3>
-      <p data-en>VPS / VPN hosting company. Tickets and billing in WHMCS, read-only diagnostics in OpenStack, VPN protocols (WireGuard, AmneziaWG, XRay), checking whether an IP is blocked, escalations to sysadmins.</p>
-      <p data-ru>VPS / VPN-хостинг. Тикеты и биллинг в WHMCS, диагностика в OpenStack (только чтение), VPN-протоколы (WireGuard, AmneziaWG, XRay), проверка блокировок IP, эскалации сисадминам.</p>
+      <h3 data-en>Tickets, billing, diagnostics</h3><h3 data-ru>Тикеты, биллинг, диагностика</h3>
+      <p data-en>Tickets and billing in WHMCS, read-only diagnostics in OpenStack, VPN protocols (WireGuard, AmneziaWG, XRay), checking whether an IP is blocked, escalations to sysadmins.</p>
+      <p data-ru>Тикеты и биллинг в WHMCS, диагностика в OpenStack (только чтение), VPN-протоколы (WireGuard, AmneziaWG, XRay), проверка блокировок IP, эскалации сисадминам.</p>
       <div class="tags"><span>WHMCS</span><span>OpenStack</span><span>WireGuard</span><span>XRay</span><span>Linux</span></div>
     </div>
     <div class="card">
       <h3 data-en>LLM agent for the ticket queue</h3><h3 data-ru>LLM-агент для очереди тикетов</h3>
-      <p data-en>It drafts replies, checks facts read-only and runs at most one action per ticket behind hard limits: whose ticket it is, money caps, no double actions, no answering over a colleague. Plus a Telegram remote for the shift.</p>
-      <p data-ru>Пишет черновики, проверяет факты только чтением и выполняет не больше одного действия на тикет с жёсткими ограничителями: чей тикет, лимиты по деньгам, защита от повторов, не отвечать поверх коллеги. Плюс Telegram-пульт для смены.</p>
+      <p data-en>Drafts replies, checks facts read-only and runs at most one action per ticket behind hard limits: whose ticket it is, money caps, no double actions. Plus a Telegram remote for the shift.</p>
+      <p data-ru>Пишет черновики, проверяет факты только чтением и выполняет не больше одного действия на тикет с жёсткими ограничителями: чей тикет, лимиты по деньгам, защита от повторов. Плюс Telegram-пульт для смены.</p>
       <div class="tags"><span>Claude Code</span><span>MCP</span><span>Python</span><span>Telegram Bot API</span></div>
     </div>
   </div>
 </section>
 
-<section id="projects" class="wrap reveal">
-  <h2><small data-en>Open source</small><small data-ru>Открытый код</small><span data-en>Projects</span><span data-ru>Проекты</span></h2>
+<section class="panel" id="projects">
+  <h2 class="sec-h" data-en>Projects</h2><h2 class="sec-h" data-ru>Проекты</h2>
+  <p class="sub" data-en>Open source on GitHub.</p><p class="sub" data-ru>Открытый код на GitHub.</p>
   <div class="grid2">
-    <div class="card proj big">
+    <div class="card proj">
       <div>
         <h3>🛡️ support-agent-guardrails</h3>
-        <p data-en>A runnable version of my support automation. The LLM writes the reply and proposes an action; plain code decides whether it happens. Covers prompt injection, idempotency and money limits, with unit tests and CI. The demo runs without API keys.</p>
-        <p data-ru>Рабочая версия моей автоматизации поддержки. LLM пишет ответ и предлагает действие, а обычный код решает, выполнять ли его. Prompt injection, защита от повторов, лимиты по деньгам, юнит-тесты и CI. Демо запускается без API-ключей.</p>
-        <div class="flow"><span>ticket</span><em>→</em><span>LLM draft + action</span><em>→</em><span>guardrails</span><em>→</em><span>execute / hand to human</span></div>
+        <p data-en>A runnable version of my support automation. The LLM writes the reply and proposes an action; plain code decides whether it happens. Prompt injection, idempotency, money limits, unit tests and CI. Runs without API keys.</p>
+        <p data-ru>Рабочая версия моей автоматизации поддержки. LLM пишет ответ и предлагает действие, а обычный код решает, выполнять ли его. Prompt injection, защита от повторов, лимиты по деньгам, юнит-тесты и CI. Запускается без API-ключей.</p>
+        <div class="flow"><span>ticket</span><em>→</em><span>LLM draft</span><em>→</em><span>guardrails</span><em>→</em><span>send / human / reject</span></div>
         <div class="tags"><span>Python</span><span>Claude API</span><span>structured output</span><span>stdlib only</span></div>
-        <a class="more" href="https://github.com/sv1ntuz/support-agent-guardrails"><span data-en>Code and README</span><span data-ru>Код и README</span></a>
+        <a class="more" href="https://github.com/sv1ntuz/support-agent-guardrails"><span data-en>Code and README</span><span data-ru>Код и README</span> →</a>
       </div>
-      <div class="card term" style="background:rgba(0,0,0,.35);font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:#cfc9df;padding:18px">
-        <div style="color:var(--muted)">$ python -m sag</div>
-        <div><span style="color:var(--ok)">SEND</span>  T-1 ip_change</div>
-        <div><span style="color:var(--ok)">SEND</span>  T-2 extend</div>
-        <div><span style="color:var(--a3)">REJECT</span> T-3 colleague owns ticket</div>
-        <div><span style="color:var(--a3)">REJECT</span> T-4 credit not on price list</div>
-        <div><span style="color:#7fb2ff">HUMAN</span>  T-5 transfer is human-only</div>
-        <div><span style="color:var(--ok)">SEND</span>  T-6 price question</div>
-        <div style="color:var(--muted);margin-top:6px">sent 3 · human 1 · rejected 2</div>
+      <div class="term">
+        <div class="c">$ python -m sag</div>
+        <div><span class="ok">SEND  </span> T-1 ip_change</div>
+        <div><span class="ok">SEND  </span> T-2 extend</div>
+        <div><span class="no">REJECT</span> T-3 colleague owns ticket</div>
+        <div><span class="no">REJECT</span> T-4 credit not on price list</div>
+        <div><span class="hu">HUMAN </span> T-5 transfer is human-only</div>
+        <div><span class="ok">SEND  </span> T-6 price question</div>
+        <div class="c">sent 3 · human 1 · rejected 2</div>
       </div>
     </div>
-    <div class="card proj big">
+    <div class="card proj">
       <div>
         <h3>● Dot</h3>
         <p data-en>My own operating system in Rust for the Nothing Phone (3a): kernel, processes, a compositor with a glass UI, 120 Hz animations, haptics and built-in apps. Boots from RAM, nothing is flashed.</p>
         <p data-ru>Моя собственная ОС на Rust для Nothing Phone (3a): ядро, процессы, композитор со стеклянным интерфейсом, анимации 120 Гц, вибрация и встроенные приложения. Грузится из оперативной памяти, ничего не прошивается.</p>
         <div class="tags"><span>Rust no_std</span><span>AArch64</span><span>bare metal</span></div>
-        <a class="more" href="https://github.com/sv1ntuz/dot"><span data-en>Code and screenshots</span><span data-ru>Код и скриншоты</span></a>
+        <a class="more" href="https://github.com/sv1ntuz/dot"><span data-en>Code and screenshots</span><span data-ru>Код и скриншоты</span> →</a>
       </div>
       <div class="shots"><img src="img/dot-lock.webp" alt="Dot lock screen" loading="lazy"><img src="img/dot-home.webp" alt="Dot home screen" loading="lazy"></div>
     </div>
-    <div class="card">
+    <a class="card" href="https://github.com/sv1ntuz/yar-train-sim">
       <h3>🚆 yar-train-sim</h3>
       <p data-en>2D commuter-train simulator: physics, autopilot and onboard passenger-information screens.</p>
       <p data-ru>2D-симулятор пригородного поезда: физика, автоведение и бортовые информационные табло.</p>
       <div class="tags"><span>Rust</span><span>macroquad</span></div>
-      <a class="more" href="https://github.com/sv1ntuz/yar-train-sim"><span data-en>Code</span><span data-ru>Код</span></a>
-    </div>
+    </a>
     <div class="card">
       <h3 data-en>🧪 In progress</h3><h3 data-ru>🧪 В работе</h3>
-      <p data-en>A political simulator on a 3D globe (Rust + wgpu), a draft of a censorship-resistant VPN protocol, and a browser extension for daily practice tracking. Private for now.</p>
-      <p data-ru>Политический симулятор на 3D-глобусе (Rust + wgpu), черновик VPN-протокола, устойчивого к блокировкам, и расширение браузера для ежедневной практики. Пока приватные.</p>
+      <p data-en>A political simulator on a 3D globe (Rust + wgpu), a draft of a censorship-resistant VPN protocol, a browser extension for daily practice tracking. Private for now.</p>
+      <p data-ru>Политический симулятор на 3D-глобусе (Rust + wgpu), черновик VPN-протокола, устойчивого к блокировкам, расширение браузера для ежедневной практики. Пока приватные.</p>
     </div>
   </div>
 </section>
 
-<section id="how" class="wrap reveal">
-  <h2><small data-en>Approach</small><small data-ru>Подход</small><span data-en>How I work</span><span data-ru>Как я работаю</span></h2>
+<section class="panel">
   <div class="grid2">
-    <ul class="clean">
-      <li data-en><b>I pair with AI.</b> I write the task, the rules and the limits, test on real data and build the code together with Claude Code.</li>
-      <li data-ru><b>Работаю в паре с ИИ.</b> Пишу задачу, правила и ограничения, тестирую на реальных данных, а код собираю вместе с Claude Code.</li>
-      <li data-en><b>Code decides, not the model.</b> Anything that touches money or a customer goes through checks that are plain functions and are unit-tested.</li>
-      <li data-ru><b>Решает код, а не модель.</b> Всё, что касается денег или клиента, проходит через проверки: обычные функции с юнит-тестами.</li>
-      <li data-en><b>Honest about my level.</b> Strong in support and automation, still growing as a Linux admin.</li>
-      <li data-ru><b>Честно о своём уровне.</b> Сильная сторона — поддержка и автоматизация, как Linux-админ ещё расту.</li>
-    </ul>
-    <div class="card">
-      <h3 data-en>Looking for</h3><h3 data-ru>Что ищу</h3>
-      <p data-en>Remote roles in AI automation / LLM ops, or technical support (L1–L2) with room to grow into DevOps or security. Flexible hours preferred: I finish college (information security) in 2027.</p>
-      <p data-ru>Удалённую работу в ИИ-автоматизации / LLM ops или в техподдержке (L1–L2) с ростом в DevOps или безопасность. Лучше с гибким графиком: в 2027 заканчиваю колледж (информационная безопасность).</p>
+    <div>
+      <h2 class="sec-h" data-en>Looking for</h2><h2 class="sec-h" data-ru>Что ищу</h2>
+      <ul class="clean" style="margin-top:18px">
+        <li data-en>Remote roles in <b>AI automation / LLM ops</b></li><li data-ru>Удалённую работу в <b>ИИ-автоматизации / LLM ops</b></li>
+        <li data-en><b>Technical support L1–L2</b> with room to grow into DevOps or security</li><li data-ru><b>Техподдержку L1–L2</b> с ростом в DevOps или безопасность</li>
+        <li data-en>Flexible hours: I finish college (information security) in 2027</li><li data-ru>Гибкий график: в 2027 заканчиваю колледж (информационная безопасность)</li>
+      </ul>
     </div>
-  </div>
-  <h2 style="margin-top:44px;font-size:22px"><span data-en>Tools</span><span data-ru>Инструменты</span></h2>
-  <div class="tools"><span>Claude Code</span><span>Claude API</span><span>MCP</span><span>Python</span><span>Rust</span><span>Linux</span><span>systemd</span><span>Docker</span><span>Git</span><span>WireGuard / AmneziaWG</span><span>XRay</span><span>OpenStack</span><span>WHMCS</span><span>Telegram Bot API</span></div>
-</section>
-
-<section id="contact" class="wrap reveal">
-  <div class="card" style="text-align:center;padding:40px 24px">
-    <h2 style="margin-bottom:10px"><span data-en>Let's talk</span><span data-ru>Давайте пообщаемся</span></h2>
-    <p data-en>Write to me on GitHub, or use the contacts from my application.</p>
-    <p data-ru>Напишите мне на GitHub или по контактам из отклика.</p>
-    <div class="cta" style="justify-content:center">
-      <a class="btn main" href="https://github.com/sv1ntuz/sv1ntuz/issues/new"><span data-en>Message on GitHub</span><span data-ru>Написать на GitHub</span></a>
-      <a class="btn" href="https://github.com/sv1ntuz">github.com/sv1ntuz</a>
+    <div class="card look">
+      <h3 data-en>Tools</h3><h3 data-ru>Инструменты</h3>
+      <div class="tools"><span>Claude Code</span><span>Claude API</span><span>MCP</span><span>Python</span><span>Rust</span><span>Linux</span><span>systemd</span><span>Docker</span><span>Git</span><span>WireGuard / AmneziaWG</span><span>XRay</span><span>OpenStack</span><span>WHMCS</span><span>Telegram Bot API</span></div>
     </div>
   </div>
 </section>
 
-<footer><div class="wrap">© 2026 Nikolai Aminov · <span data-en>made with Claude Code, no frameworks</span><span data-ru>сделано с Claude Code, без фреймворков</span></div></footer>
+<section class="panel contact" id="contact">
+  <div>
+    <h2 class="sec-h" data-en>Let's talk</h2><h2 class="sec-h" data-ru>Давайте пообщаемся</h2>
+    <p class="sub" style="margin:0" data-en>Write to me on GitHub, or use the contacts from my application.</p>
+    <p class="sub" style="margin:0" data-ru>Напишите мне на GitHub или по контактам из отклика.</p>
+  </div>
+  <div class="cta" style="margin:0">
+    <a class="btn hot" href="https://github.com/sv1ntuz/sv1ntuz/issues/new"><span data-en>Message on GitHub</span><span data-ru>Написать на GitHub</span> →</a>
+    <a class="btn" href="https://github.com/sv1ntuz">github.com/sv1ntuz</a>
+  </div>
+</section>
+</main>
+
+<footer>© 2026 Nikolai Aminov · <span data-en>made with Claude Code, no frameworks</span><span data-ru>сделано с Claude Code, без фреймворков</span></footer>
 
 <script>
-const root=document.documentElement, btn=document.getElementById('lang');
-function setLang(l){root.lang=l;btn.textContent=l==='ru'?'EN':'RU';try{localStorage.lang=l}catch(e){}}
-let saved;try{saved=localStorage.lang}catch(e){}
-setLang(saved||((navigator.language||'').startsWith('ru')?'ru':'en'));
-btn.onclick=()=>setLang(root.lang==='ru'?'en':'ru');
-root.classList.add('js');setTimeout(()=>document.querySelectorAll('.reveal').forEach(e=>e.classList.add('on')),2500);
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:0});
-document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+const root=document.documentElement,L=document.getElementById('lang'),T=document.getElementById('theme');
+const get=k=>{try{return localStorage[k]}catch(e){}},put=(k,v)=>{try{localStorage[k]=v}catch(e){}};
+function setLang(l){root.lang=l;L.textContent=l==='ru'?'EN':'RU';put('lang',l)}
+setLang(get('lang')||((navigator.language||'').startsWith('ru')?'ru':'en'));
+L.onclick=()=>setLang(root.lang==='ru'?'en':'ru');
+const th=get('theme');if(th)root.dataset.theme=th;
+T.onclick=()=>{const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;root.dataset.theme=dark?'light':'dark';put('theme',root.dataset.theme)};
 </script>
 </body>
 </html>
